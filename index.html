@@ -73,7 +73,7 @@ async function ambilRSS(rss){
       pubDate:it.querySelector('pubDate')?.textContent||'',
       description:it.querySelector('description')?.textContent||'',
       thumbnail:img};
-  }).filter(x=>x.title&&x.link&&!x.link.includes('msn.com'));
+  }).filter(x=>x.title&&x.link&&!x.link.includes('msn.com')&&!x.link.includes('tribunnews.com'));
 }
 async function muat(daftar){
   document.getElementById("stat").textContent='Memuat berita terbaru...';grid.innerHTML='';
