@@ -67,7 +67,9 @@ async function ambilRSS(rss){
     if(!img&&media)img=media.getAttribute('url')||'';
     return {
       title:it.querySelector('title')?.textContent||'',
-      link:it.querySelector('link')?.textContent||'',
+      link:(()=>{let l=it.querySelector('link')?.textContent||'';
+        try{const u=new URL(l).searchParams.get('url');if(u)l=u;}catch(e){}
+        return l;})(),
       pubDate:it.querySelector('pubDate')?.textContent||'',
       description:it.querySelector('description')?.textContent||'',
       thumbnail:img};
