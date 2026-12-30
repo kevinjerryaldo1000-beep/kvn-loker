@@ -41,13 +41,13 @@ if(IKLAN.popunder&&IKLAN.popunder.trim()){const d=document.createElement('div');
     [...s.attributes].forEach(a=>n.setAttribute(a.name,a.value));n.textContent=s.textContent;document.body.appendChild(n)});}
 
 const SUMBER={
- 'Terbaru':['https://news.google.com/rss/search?q=lowongan+kerja+terbaru&hl=id&gl=ID&ceid=ID:id', 'https://news.google.com/rss/search?q=loker+terbaru+hari+ini&hl=id&gl=ID&ceid=ID:id'],
- 'BUMN':['https://news.google.com/rss/search?q=lowongan+kerja+BUMN&hl=id&gl=ID&ceid=ID:id', 'https://news.google.com/rss/search?q=rekrutmen+BUMN&hl=id&gl=ID&ceid=ID:id'],
- 'Pabrik':['https://news.google.com/rss/search?q=lowongan+kerja+pabrik&hl=id&gl=ID&ceid=ID:id', 'https://news.google.com/rss/search?q=loker+operator+produksi&hl=id&gl=ID&ceid=ID:id'],
- 'Admin':['https://news.google.com/rss/search?q=lowongan+kerja+admin&hl=id&gl=ID&ceid=ID:id', 'https://news.google.com/rss/search?q=loker+staf+administrasi&hl=id&gl=ID&ceid=ID:id'],
- 'Driver':['https://news.google.com/rss/search?q=lowongan+kerja+driver&hl=id&gl=ID&ceid=ID:id', 'https://news.google.com/rss/search?q=loker+sopir&hl=id&gl=ID&ceid=ID:id'],
- 'CPNS':['https://news.google.com/rss/search?q=pendaftaran+CPNS&hl=id&gl=ID&ceid=ID:id', 'https://news.google.com/rss/search?q=lowongan+CPNS+PPPK&hl=id&gl=ID&ceid=ID:id'],
- 'Toko & Retail':['https://news.google.com/rss/search?q=lowongan+kerja+toko&hl=id&gl=ID&ceid=ID:id', 'https://news.google.com/rss/search?q=loker+kasir+retail&hl=id&gl=ID&ceid=ID:id']};
+ 'Terbaru':['https://www.bing.com/news/search?q=lowongan+kerja+terbaru&format=rss', 'https://www.bing.com/news/search?q=loker+terbaru+hari+ini&format=rss'],
+ 'BUMN':['https://www.bing.com/news/search?q=lowongan+kerja+BUMN&format=rss', 'https://www.bing.com/news/search?q=rekrutmen+BUMN&format=rss'],
+ 'Pabrik':['https://www.bing.com/news/search?q=lowongan+kerja+pabrik&format=rss', 'https://www.bing.com/news/search?q=loker+operator+produksi&format=rss'],
+ 'Admin':['https://www.bing.com/news/search?q=lowongan+kerja+admin&format=rss', 'https://www.bing.com/news/search?q=loker+staf+administrasi&format=rss'],
+ 'Driver':['https://www.bing.com/news/search?q=lowongan+kerja+driver&format=rss', 'https://www.bing.com/news/search?q=loker+sopir&format=rss'],
+ 'CPNS':['https://www.bing.com/news/search?q=pendaftaran+CPNS&format=rss', 'https://www.bing.com/news/search?q=lowongan+CPNS+PPPK&format=rss'],
+ 'Toko & Retail':['https://www.bing.com/news/search?q=lowongan+kerja+toko&format=rss', 'https://www.bing.com/news/search?q=loker+kasir+retail&format=rss']};
 const menu=document.getElementById('menu');
 Object.keys(SUMBER).forEach((k,i)=>{
   const b=document.createElement('button');b.textContent=k;if(i===0)b.className='aktif';
