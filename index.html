@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KVN Loker - Info Lowongan Kerja Terbaru</title>
+<meta name="description" content="Info lowongan kerja terbaru dari berbagai sumber: BUMN, pabrik, admin, driver, CPNS. Update otomatis.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0e0e12;color:#f2f2f5}
+header{position:sticky;top:0;background:#14141bcc;backdrop-filter:blur(8px);border-bottom:1px solid #262633;z-index:9}
+.hwrap{max-width:1000px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:900}.logo span{color:#e62117}
+nav{display:flex;gap:8px;flex-wrap:wrap}nav button{background:#1e1e28;color:#ddd;border:1px solid #33334a;
+padding:8px 14px;border-radius:999px;cursor:pointer;font-size:14px}nav button.aktif{background:#e62117;color:#fff;border-color:#e62117}
+.wrap{max-width:1000px;margin:auto;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.kartu{background:#17171f;border:1px solid #262633;border-radius:16px;overflow:hidden}
+.kartu img{width:100%;height:170px;object-fit:cover;display:block;background:#222}
+.kartu .isi{padding:14px}.kartu h3{margin:0 0 8px;font-size:17px;line-height:1.4}
+.kartu p{opacity:.72;font-size:14px;line-height:1.55;margin:0 0 10px}
+.kartu a{color:#ff5a4e;text-decoration:none;font-weight:700;font-size:14px}
+.waktu{opacity:.55;font-size:12px;margin-bottom:6px}
+.ad{margin:18px 0;text-align:center;overflow:hidden}
+#stat{text-align:center;opacity:.7;padding:30px}
+footer{text-align:center;padding:26px;opacity:.55;font-size:13px;border-top:1px solid #22222e}
+</style></head><body>
+<header><div class="hwrap"><div class="logo">KVN <span>Loker</span></div>
+<nav id="menu"></nav></div></header>
+<div class="wrap">
+<div class="ad" id="iklan-atas"></div>
+<div id="stat">Memuat berita terbaru...</div>
+<div id="baca" style="display:none"></div><div class="grid" id="grid"></div>
+<div class="ad" id="iklan-bawah"></div>
+</div>
+<footer>KVN Loker - Info Lowongan Kerja Terbaru</footer>
+<script src="iklan.js"></script>
+<script>
+for(const [id,kode] of [['iklan-atas',IKLAN.atas],['iklan-bawah',IKLAN.bawah]]){
+  if(kode&&kode.trim()){const el=document.getElementById(id);el.innerHTML=kode;
+    el.querySelectorAll('script').forEach(s=>{const n=document.createElement('script');
+      [...s.attributes].forEach(a=>n.setAttribute(a.name,a.value));n.textContent=s.textContent;s.replaceWith(n)});}}
+if(IKLAN.popunder&&IKLAN.popunder.trim()){const d=document.createElement('div');d.innerHTML=IKLAN.popunder;
+  d.querySelectorAll('script').forEach(s=>{const n=document.createElement('script');
+    [...s.attributes].forEach(a=>n.setAttribute(a.name,a.value));n.textContent=s.textContent;document.body.appendChild(n)});}
+
+const SUMBER={
+ 'Terbaru':['https://news.google.com/rss/search?q=lowongan+kerja+terbaru&hl=id&gl=ID&ceid=ID:id', 'https://news.google.com/rss/search?q=loker+terbaru+hari+ini&hl=id&gl=ID&ceid=ID:id'],
+ 'BUMN':['https://news.google.com/rss/search?q=lowongan+kerja+BUMN&hl=id&gl=ID&ceid=ID:id', 'https://news.google.com/rss/search?q=rekrutmen+BUMN&hl=id&gl=ID&ceid=ID:id'],
+ 'Pabrik':['https://news.google.com/rss/search?q=lowongan+kerja+pabrik&hl=id&gl=ID&ceid=ID:id', 'https://news.google.com/rss/search?q=loker+operator+produksi&hl=id&gl=ID&ceid=ID:id'],
+ 'Admin':['https://news.google.com/rss/search?q=lowongan+kerja+admin&hl=id&gl=ID&ceid=ID:id', 'https://news.google.com/rss/search?q=loker+staf+administrasi&hl=id&gl=ID&ceid=ID:id'],
+ 'Driver':['https://news.google.com/rss/search?q=lowongan+kerja+driver&hl=id&gl=ID&ceid=ID:id', 'https://news.google.com/rss/search?q=loker+sopir&hl=id&gl=ID&ceid=ID:id'],
+ 'CPNS':['https://news.google.com/rss/search?q=pendaftaran+CPNS&hl=id&gl=ID&ceid=ID:id', 'https://news.google.com/rss/search?q=lowongan+CPNS+PPPK&hl=id&gl=ID&ceid=ID:id'],
+ 'Toko & Retail':['https://news.google.com/rss/search?q=lowongan+kerja+toko&hl=id&gl=ID&ceid=ID:id', 'https://news.google.com/rss/search?q=loker+kasir+retail&hl=id&gl=ID&ceid=ID:id']};
+const menu=document.getElementById('menu');
+Object.keys(SUMBER).forEach((k,i)=>{
+  const b=document.createElement('button');b.textContent=k;if(i===0)b.className='aktif';
+  b.onclick=()=>{menu.querySelectorAll('button').forEach(x=>x.classList.remove('aktif'));
+    b.classList.add('aktif');tutupBaca();muat(SUMBER[k])};
+  menu.appendChild(b);});
+
+function bersih(html){const d=document.createElement('div');d.innerHTML=html||'';return d.textContent.trim()}
+async function ambilRSS(rss){
+  const r=await fetch('/baca?url='+encodeURIComponent(rss));
+  const xml=new DOMParser().parseFromString(await r.text(),'text/xml');
+  return [...xml.querySelectorAll('item')].map(it=>{
+    let img=it.querySelector('enclosure')?.getAttribute('url')||'';
+    if(!img){const m=(it.querySelector('description')?.textContent||'').match(/<img[^>]+src="([^"]+)"/);
+      if(m)img=m[1];}
+    const media=it.getElementsByTagName('media:content')[0];
+    if(!img&&media)img=media.getAttribute('url')||'';
+    return {
+      title:it.querySelector('title')?.textContent||'',
+      link:it.querySelector('link')?.textContent||'',
+      pubDate:it.querySelector('pubDate')?.textContent||'',
+      description:it.querySelector('description')?.textContent||'',
+      thumbnail:img};
+  }).filter(x=>x.title&&x.link);
+}
+async function muat(daftar){
+  document.getElementById("stat").textContent='Memuat berita terbaru...';grid.innerHTML='';
+  try{
+    const hasil=await Promise.allSettled(daftar.map(ambilRSS));
+    let items=hasil.flatMap(h=>h.status==='fulfilled'?h.value:[]);
+    const seen=new Set();
+    items=items.filter(x=>{const k=x.title.toLowerCase().slice(0,60);
+      if(seen.has(k))return false;seen.add(k);return true;});
+    items.sort((a,b)=>new Date(b.pubDate)-new Date(a.pubDate));
+    items=items.slice(0,60);
+    if(!items.length)throw new Error('kosong');
+    document.getElementById("stat").textContent='';
+    window._items=items;
+    grid.innerHTML=items.map((it,idx)=>{
+      const img=it.thumbnail||'';
+      const tgl=new Date(it.pubDate).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+      return '<article class="kartu">'+(img?'<img src="'+img+'" loading="lazy" onerror="this.remove()">':'')
+        +'<div class="isi"><div class="waktu">'+tgl+' WIB</div><h3>'+it.title+'</h3>'
+        +'<p>'+bersih(it.description).slice(0,140)+'...</p>'
+        +'<a href="#" onclick="baca('+idx+');return false">Baca Selengkapnya →</a></div></article>';
+    }).join('');
+  }catch(e){document.getElementById("stat").textContent='Berita gagal dimuat, coba refresh sebentar lagi.'}
+}
+async function baca(idx){
+  const it=window._items[idx];
+  const img=it.thumbnail||(it.enclosure&&it.enclosure.link)||'';
+  const lain=window._items.filter((x,i)=>i!==idx).slice(0,6);
+  document.getElementById('baca').style.display='block';
+  document.getElementById('grid').style.display='none';
+  document.getElementById('baca').innerHTML=
+    '<button onclick="tutupBaca()" style="background:#1e1e28;color:#fff;border:1px solid #33334a;padding:9px 16px;border-radius:999px;cursor:pointer">← Kembali</button>'
+    +'<h2 style="line-height:1.35">'+it.title+'</h2>'
+    +(img?'<img src="'+img+'" style="width:100%;border-radius:16px">':'')
+    +'<div id="isiBerita" style="line-height:1.8;font-size:17px"><p>'+bersih(it.description)+'</p><p style="opacity:.6">Memuat isi lengkap...</p></div>'
+    +'<div class="ad" id="iklan-baca"></div>'
+    +'<p style="opacity:.6;font-size:13px">KVN Loker</p>'
+    +'<h3>Berita Lainnya</h3><div class="grid">'
+    +lain.map(x=>{const i2=window._items.indexOf(x);
+      return '<article class="kartu"><div class="isi"><h3>'+x.title+'</h3>'
+      +'<a href="#" onclick="baca('+i2+');return false">Baca →</a></div></article>'}).join('')
+    +'</div>';
+  const el=document.getElementById('iklan-baca');
+  if(IKLAN.bawah&&IKLAN.bawah.trim()){el.innerHTML=IKLAN.bawah;
+    el.querySelectorAll('script').forEach(sc=>{const n=document.createElement('script');
+      [...sc.attributes].forEach(a=>n.setAttribute(a.name,a.value));n.textContent=sc.textContent;sc.replaceWith(n)});}
+  window.scrollTo(0,0);
+  try{
+    const r=await fetch('/baca?url='+encodeURIComponent(it.link));
+    const html=await r.text();
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    let ps=[...doc.querySelectorAll('.detail-text p, article p, .detail p, main p, .article-body p, .post-content p, .entry-content p')]
+      .map(p=>p.textContent.trim()).filter(t=>t.length>60&&!/ADVERTISEMENT|Baca juga|Lihat juga/i.test(t));
+    if(ps.length<2)ps=[...doc.querySelectorAll('p')]
+      .map(p=>p.textContent.trim()).filter(t=>t.length>80&&!/ADVERTISEMENT|Copyright|Hak Cipta/i.test(t));
+    ps=[...new Set(ps)];
+    if(ps.length>1){
+      document.getElementById('isiBerita').innerHTML=ps.map(t=>'<p>'+t+'</p>').join('');
+    }else{
+      document.getElementById('isiBerita').innerHTML='<p>'+bersih(it.description)+'</p>';
+    }
+  }catch(e){
+    document.getElementById('isiBerita').innerHTML='<p>'+bersih(it.description)+'</p>';
+  }
+}
+function tutupBaca(){document.getElementById('baca').style.display='none';
+  document.getElementById('grid').style.display='grid';}
+muat(SUMBER['Terbaru']);
+</script></body></html>
